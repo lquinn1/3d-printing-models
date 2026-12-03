@@ -115,6 +115,27 @@ def oring_groove_coupon():
         m = bm if m is None else m + bm
     return m
 
+def pc4_hole_cut(d, z_mouth=0.0, depth=None):
+    """PC4-M10 hole from the outside face (z = z_mouth) inward: chamfer, guide counterbore, thread hole."""
+    depth = PC4_HOLE_DEPTH if depth is None else depth
+    c = cyl(d/2, z_mouth - 1, z_mouth + depth, n=64)
+    c += cyl(PC4_GUIDE_D/2, z_mouth - 1, z_mouth + PC4_GUIDE_L, n=64)
+    c += cyl(PC4_GUIDE_D/2 + PC4_CHAMFER + 1, z_mouth - 1, z_mouth + PC4_CHAMFER, r1=PC4_GUIDE_D/2 - 0.01, n=64)
+    # 45 deg step from the guide down to the thread hole, so the coupler tip isn't stopped by a ledge
+    c += cyl(PC4_GUIDE_D/2, z_mouth + PC4_GUIDE_L - 0.01, z_mouth + PC4_GUIDE_L + (PC4_GUIDE_D - d)/2, r1=d/2, n=64)
+    return c
+
+def pc4_coupon():
+    """Three PC4-M10 holes (9.0 / 9.2 / 9.4 thread hole, same guide and chamfer), printed mouth down like the module."""
+    H = PC4_HOLE_DEPTH + 2.0
+    b = cq.Workplane().box(66, 22, H, centered=(True, True, False)).edges('|Z').fillet(3)
+    m = cq_to_mf(b.val())
+    for i, (x, d) in enumerate(zip((-21.0, 0.0, 21.0), PC4_HOLE_TEST)):
+        m -= pc4_hole_cut(d).translate((x, 0, 0))
+        for k in range(i + 1):                     # 1, 2, 3 notches on the front edge = 9.0, 9.2, 9.4
+            m -= cyl(0.8, -1, H + 1, n=16).translate((x - 2.0*i/2 + 2.0*k, -11.0, 0))
+    return m
+
 def hex_flange(h):
     return cq.Workplane().polygon(6, FLANGE_AF/math.cos(math.pi/6)).extrude(h).edges('|Z').fillet(1.5)
 
@@ -136,7 +157,7 @@ def port_module(kind):
         m -= cyl(9.0, -1, 4.0, n=48)
         m -= cyl(7.0, z1 - 0.8, z1 + 1, r1=6.0)
     if kind == 'ptfe':
-        m -= cyl(PC4_HOLE_D/2, -1, PC4_HOLE_DEPTH, n=64)
+        m -= pc4_hole_cut(PC4_HOLE_D)
         m -= cyl(PTFE_BORE/2, -1, z1+1, n=48)
         m -= cyl(PTFE_BORE/2+1, z1-0.8, z1+1, r1=PTFE_BORE/2) .translate((0, 0, 0))  # lead-in
     elif kind == 'plug':
@@ -231,5 +252,6 @@ if __name__ == '__main__':
         'tile_joint_a': tile_joint('a'),
         'tile_joint_b': tile_joint('b'),
         'oring_groove_coupon': oring_groove_coupon(),
+        'pc4_coupon': pc4_coupon(),
     }
     for k, v in parts.items(): save(v, k)

@@ -60,8 +60,15 @@ GROOVE_DEPTH = 1.5          # ~25 % squeeze
 GROOVE_ID = 23.0                                                          # FIT (oring_groove_coupon: 22.6 / 23.0 / 23.4)
 GROOVE_ID_TEST = (22.6, 23.0, 23.4)
 GROOVE_W = 2.5
-PC4_HOLE_D = 9.0            # PC4-M10 couplers self-thread into ~9 mm in ABS FIT
-PC4_HOLE_DEPTH = 8.0
+# PC4-M10 (M10 x 1) self-threads into a plain hole. v0.26: the 9.0 hole was hard to start and the coupler
+# went in crooked (the hole mouth is on the bed face, where the first layers squash inward, and nothing
+# held the coupler square). Now: a 10.3 mm guide counterbore 2.5 deep (the thread crests ride in it, so
+# the coupler starts square), a 0.8 mm chamfer at the mouth, and a slightly bigger 9.2 mm thread hole.
+PC4_HOLE_D = 9.2            # thread hole (M10 x 1 minor is 8.92)              FIT (pc4_coupon: 9.0 / 9.2 / 9.4)
+PC4_HOLE_TEST = (9.0, 9.2, 9.4)
+PC4_GUIDE_D, PC4_GUIDE_L = 10.3, 2.5    # guide counterbore at the mouth
+PC4_CHAMFER = 0.8
+PC4_HOLE_DEPTH = 10.0       # 2.5 guide + 7.5 of thread
 PTFE_BORE = 4.4             # 4 mm OD PTFE guide tube passes through
 
 # ---------------------------------------------------------------- header + display

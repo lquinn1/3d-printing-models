@@ -409,6 +409,7 @@ All CAD lives in [`cad/`](cad/). **[`cad/params.py`](cad/params.py)** is the one
 | `port_socket_coupon` | Three M20 × 2 sockets with **0.15 / 0.25 / 0.35 mm** radial clearance (marked on the plate) | Which one the plug turns into by hand, snug with no wobble |
 | `port_blank_plug`, `port_ptfe_module` | Hex-flange modules, 22 × 2 O-ring face groove; the PTFE module has a 9.0 mm hole for a PC4-M10 coupler and a 4.4 mm bore | Does the PC4-M10 thread in firmly? Does the O-ring seat and seal? |
 | `oring_groove_coupon` | Three plain hex flanges with the O-ring face groove at **22.6 / 23.0 / 23.4 mm** ID (1 / 2 / 3 notches on the front flat), 5 mm tall | Which groove holds the 22 × 2 ring on without rolling it? |
+| `pc4_coupon` | Three PC4-M10 holes, **9.0 / 9.2 / 9.4 mm** (1 / 2 / 3 notches on the front edge), each with the 10.3 mm × 2.5 mm guide counterbore and 0.8 mm chamfer, printed mouth down like the module | Which hole lets the coupler start by hand, go in square, and still hold firmly? |
 | `rod_cradle` | U-cradle, 0.6 mm radial clearance on the 25.4 mm dowel, two M4 counterbored holes | Does the dried, sealed rod turn freely without rattling? Your dowel's measured OD |
 | `index_collar` | Slide-on collar with three spring tabs (0.35 mm grip) | Slides with firm hand pressure and stays put? |
 | `tile_joint_a` + `_b` | V tongue and groove (0.2 mm clearance), two M4 × 8.1 heat-set inserts (5.6 mm holes), foam pocket depth | Joint closes flush? Inserts go in cleanly? Foam sits flush with the rim? |
@@ -442,6 +443,7 @@ All CAD lives in [`cad/`](cad/). **[`cad/params.py`](cad/params.py)** is the one
 | Tile joint | **`tile_joint_b` fits better** (even 0.05 mm on each V flank) | `GROOVE_CLR = 0.05`, confirmed |
 | Port socket | Reprinted with the **wall order changed from inner/outer/inner to inner/outer**: **0.35 mm** is now the fit | `PORT_CLR_SEL = 0.35` (was 0.25). The 0.35 only holds with inner/outer wall order, so print the tiles that way |
 | O-ring | The ring still has a hard time staying on the module, but it's workable | Groove ID **23.0** (was 22.6): the 22 mm ring stretches about 4.5 % onto the groove's inner wall (cord about 1.96 mm, squeeze about 23 %). New **`oring_groove_coupon`**: three flanges with 22.6 / 23.0 / 23.4 grooves (1 / 2 / 3 notches on the front flat). Pick the one that holds the ring without rolling it, and change `GROOVE_ID` if it isn't 23.0 |
+| PC4-M10 coupler | Very hard to start in the 9.0 mm hole, and it went in crooked | v0.26: the hole mouth is on the bed face, where the first layers squash inward, and nothing held the coupler square. Now a **10.3 mm guide counterbore 2.5 mm deep** (the thread crests ride in it, so the coupler starts square), a **0.8 mm chamfer**, and a **9.2 mm** thread hole 7.5 mm long. New **`pc4_coupon`** (9.0 / 9.2 / 9.4) to pick the size. Start it by hand, pressing it in square while you turn; if a printed hole still fights, chase it once with an M10 × 1 tap |
 
 **Next in CAD:** the front frame and header (screen bezel, NFC pad, encoder), the door, and the rear pod.
 

@@ -434,7 +434,7 @@ All CAD lives in [`cad/`](cad/). **[`cad/params.py`](cad/params.py)** is the one
 | Foam | 0.5 in, as specified | unchanged (13.3 mm pocket) |
 | PVC | 1.05 in measured OD, same as nominal | unchanged (26.67 mm). **Superseded in v0.22 by the 1 in dowel: measure it after drying** |
 | O-ring | 22 × 2 ring fits, but sat **very loose** in the groove (22.0 ID × 2.7 wide) | Groove now **22.6 ID × 2.5 wide × 1.5 deep**: the ring stretches about 3 % onto the inner wall so it stays put, with 84 % groove fill and 25 % squeeze. Plug and PTFE module regenerated; thread fit rechecked. |
-| Inserts, PC4-M10, cradle, collar | not reported yet | unchanged |
+| Inserts, PC4-M10, cradle, collar | not reported yet | see round 2 below |
 
 **Results, round 2 (ABS, 2026-11-25):**
 
@@ -443,6 +443,7 @@ All CAD lives in [`cad/`](cad/). **[`cad/params.py`](cad/params.py)** is the one
 | Tile joint | **`tile_joint_b` fits better** (even 0.05 mm on each V flank) | `GROOVE_CLR = 0.05`, confirmed |
 | Port socket | Reprinted with the **wall order changed from inner/outer/inner to inner/outer**: **0.35 mm** is now the fit | `PORT_CLR_SEL = 0.35` (was 0.25). The 0.35 only holds with inner/outer wall order, so print the tiles that way |
 | O-ring | The ring still has a hard time staying on the module, but it's workable | Groove ID **23.0** (was 22.6): the 22 mm ring stretches about 4.5 % onto the groove's inner wall (cord about 1.96 mm, squeeze about 23 %). New **`oring_groove_coupon`**: three flanges with 22.6 / 23.0 / 23.4 grooves (1 / 2 / 3 notches on the front flat). Pick the one that holds the ring without rolling it, and change `GROOVE_ID` if it isn't 23.0 |
+| Heat-set inserts | **Set and line up correctly** (M4 × 8.1 in the 5.6 mm hole, 8.6 deep; tile joint bolts line up) | `INSERT_HOLE_D = 5.6`, confirmed. The M3 inserts use the same CNC Kitchen sizing |
 | PC4-M10 coupler | Very hard to start in the 9.0 mm hole, and it went in crooked | v0.26: the hole mouth is on the bed face, where the first layers squash inward, and nothing held the coupler square. Now a **10.3 mm guide counterbore 2.5 mm deep** (the thread crests ride in it, so the coupler starts square), a **0.8 mm chamfer**, and a **9.2 mm** thread hole 7.5 mm long. New **`pc4_coupon`** (9.0 / 9.2 / 9.4) to pick the size. Start it by hand, pressing it in square while you turn; if a printed hole still fights, chase it once with an M10 × 1 tap |
 
 **Next in CAD:** the front frame and header (screen bezel, NFC pad, encoder), the door, and the rear pod.

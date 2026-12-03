@@ -24,7 +24,7 @@ TONGUE_W, TONGUE_H = 1.6, 1.6           # width (across rib), height (protrusion
 GROOVE_CLR = 0.05                       # uniform gap on each V flank (tile_joint_b fits better)   TESTED
 
 # M4 heat-set inserts + bolts across tile seams
-INSERT_HOLE_D = 5.6         # typical M4 x 8.1 insert (CNC Kitchen / Ruthex) FIT
+INSERT_HOLE_D = 5.6         # M4 x 8.1 insert (CNC Kitchen / Ruthex): set and line up correctly   TESTED
 INSERT_DEPTH = 8.6
 BOLT_CLEAR_D = 4.4
 BOLT_HEAD_D, BOLT_HEAD_H = 7.4, 4.2     # M4 socket head + clearance

@@ -97,6 +97,12 @@ def main():
         pts.append(add(ax, flat_bag(mc.FLOOR + i * mc.BAG_T), BAG))
     finish(ax, np.vstack(pts), f"{OUT}/preview.png", elev=18, azim=-140)
 
+    # 2b. two towers stacked + one beside them
+    fig = plt.figure(figsize=(8, 8)); ax = fig.add_subplot(projection="3d")
+    pts = [add(ax, feeder, ABS), add(ax, feeder.translate((0, 0, mc.H)), "#5d9cc6"),
+           add(ax, feeder.translate((0, 2 * mc.YO + 1, 0)), "#5d9cc6")]
+    finish(ax, np.vstack(pts), f"{OUT}/feeder_stack.png", elev=18, azim=-140)
+
     # 2. empty feeder from the back
     fig = plt.figure(figsize=(8, 8)); ax = fig.add_subplot(projection="3d")
     pts = [add(ax, feeder, ABS)]

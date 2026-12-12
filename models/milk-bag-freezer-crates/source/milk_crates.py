@@ -8,7 +8,7 @@ Parts (each prints in one piece on a 350 mm bed)
   feeder  Gravity-feed tower for a chest freezer. Frozen bags are dropped in
           flat at the top and the oldest bag is pulled out lengthwise through a
           slot at the bottom of the front (100 mm) end, so the stack is always
-          first in, first out.
+          first in, first out. A nesting foot lets towers stack.
           Holds 15 bags (15 x 16 mm = 240 mm of stack).
   tray    Flat-freeze tray. Lay a freshly filled bag on the deck and stack the
           next tray on top. Guide pins keep the trays aligned but let them float
@@ -37,11 +37,12 @@ SIDE_CLR = 3.0         # per side, around the bag
 WALL = 2.4             # 6 perimeters at 0.4 mm
 FLOOR = 3.0
 HEADROOM = 12.0        # above a full stack
-SLOT_H = 19.0          # front pull slot: passes one 16 mm bag, the wall above holds the next
-SLOT_POST = 10.0       # solid corner post width either side of the slot
+FOOT_H = 5.0           # stacking foot under the floor; nests inside the rim of the tower below
+FOOT_CLR = 0.6         # per side
+SLOT_H = 20.0          # front pull slot: passes one 16 mm bag, the wall above holds the next
+                       # (slot spans the full 106 mm inside width; the side walls are the corners)
 BACK_WIN_W = 60.0      # push window low in the back end wall
 BACK_WIN_H = 18.0
-VIEW_W = 30.0          # front centre window: see the stack, hold back the next bag
 WIN_W = 16.0           # wall windows (vertical, pointed ends: no bridging)
 WIN_RIB = 8.0
 BAND_Z = (70.0, 150.0)  # solid horizontal bands across the window field
@@ -60,7 +61,7 @@ H = FLOOR + N_BAGS * BAG_T + HEADROOM  # 255
 XO = IN_X / 2 + WALL
 YO = IN_Y / 2 + WALL
 
-# end-wall label card (3 x 2 in index card) and finger ledge
+# front-end label card (3 x 2 in index card) and finger ledges
 CARD_W = 77.0
 CARD_H = 52.0
 CARD_Z = H - RIM_H - 30 - CARD_H - 6
@@ -149,28 +150,35 @@ def feeder():
     for i in range(n):
         a = -fy + i * (w + SLAT_W)
         body = body.cut(box(-IN_X / 2 + 4, IN_X / 2 - 4, a, a + w, -1, FLOOR + 1))
-    # finger notch through the front of the floor
-    notch = (cq.Workplane("XY").workplane(offset=-1)
-             .center(-XO, 0).rect(2 * FINGER_D, FINGER_W).extrude(FLOOR + 2)
+    # stacking foot: ring under the floor that drops inside the rim of a tower below
+    fx, fy2 = IN_X / 2 - FOOT_CLR, IN_Y / 2 - FOOT_CLR
+    foot = box(-fx, fx, -fy2, fy2, -FOOT_H, 0.01)
+    foot = foot.cut(box(-fx + WALL, fx - WALL, -fy2 + WALL, fy2 - WALL, -FOOT_H - 1, 1))
+    foot = foot.faces("<Z").edges().chamfer(1.0)
+    body = body.union(foot)
+    # cross ribs tie the foot to the floor frame
+    for x in (-IN_X / 4, 0, IN_X / 4):
+        body = body.union(box(x - 1.5, x + 1.5, -fy2 + 1, fy2 - 1, -FOOT_H, 0.01))
+    # finger notch through the front of the floor and foot
+    notch = (cq.Workplane("XY").workplane(offset=-FOOT_H - 1)
+             .center(-XO, 0).rect(2 * FINGER_D, FINGER_W).extrude(FOOT_H + FLOOR + 2)
              .edges("|Z").fillet(8))
     body = body.cut(notch)
 
     xf0, xf1 = -XO - 1, -IN_X / 2 + 1          # front end wall
     xb0, xb1 = IN_X / 2 - 1, XO + 1            # back end wall
-    # front end: pull slot along the bottom, centre viewing window above it
-    sy0 = IN_Y / 2 - SLOT_POST
-    body = body.cut(box(xf0, xf1, -sy0, sy0, FLOOR - 0.01, FLOOR + SLOT_H))
-    body = body.cut(box(xf0, xf1, -VIEW_W / 2, VIEW_W / 2, FLOOR + SLOT_H - 0.01, H - RIM_H))
-    wf = window_field("YZ", -IN_Y / 2 + 4, IN_Y / 2 - 4, FLOOR + SLOT_H + BASE_H, H - RIM_H,
-                      xf0, xf1, skip=[(-VIEW_W / 2 - 8, VIEW_W / 2 + 8)])
+    # front end: full-width pull slot along the bottom, windows below the label card
+    body = body.cut(box(xf0, xf1, -IN_Y / 2, IN_Y / 2, FLOOR - 0.01, FLOOR + SLOT_H))
+    wf = window_field("YZ", -IN_Y / 2 + 6, IN_Y / 2 - 6, FLOOR + SLOT_H + BASE_H, CARD_Z - 6,
+                      xf0, xf1)
     if wf is not None:
         body = body.cut(wf)
 
-    # back end: low push window, windows below the label card
+    # back end: low push window + window field
     body = body.cut(box(xb0, xb1, -BACK_WIN_W / 2, BACK_WIN_W / 2,
                         FLOOR - 0.01, FLOOR + BACK_WIN_H))
     wf = window_field("YZ", -IN_Y / 2 + 6, IN_Y / 2 - 6, FLOOR + BACK_WIN_H + BASE_H,
-                      CARD_Z - 6, xb0, xb1)
+                      H - RIM_H, xb0, xb1)
     if wf is not None:
         body = body.cut(wf)
 
@@ -180,13 +188,13 @@ def feeder():
         if wf is not None:
             body = body.cut(wf)
 
-    # label card pocket (back end) and finger ledges (both ends)
+    # label card pocket (front end, above the slot) and finger ledges (both ends)
     cw = CARD_W / 2 + 3.0
     zt = CARD_Z + CARD_H + 4
     pocket = box(0, 3.0, -cw, cw, CARD_Z, zt)
     pocket = pocket.cut(box(0.8, 2.0, -CARD_W / 2, CARD_W / 2, CARD_Z + 2.5, zt + 1))
     pocket = pocket.cut(box(1.9, 3.1, -CARD_W / 2 + 4, CARD_W / 2 - 4, CARD_Z + 6, zt + 1))
-    body = body.union(pocket.translate((XO, 0, 0)))
+    body = body.union(pocket.mirror("YZ").translate((-XO, 0, 0)))
     ledge = (cq.Workplane("XZ")
              .polyline([(-0.01, H - 6 - LEDGE_OUT - 4), (LEDGE_OUT, H - 10),
                         (LEDGE_OUT, H - 4), (-0.01, H - 4)]).close()
@@ -331,7 +339,9 @@ def main():
               f"valid={s.val().isValid()} solids={len(s.val().Solids())}")
         cq.exporters.export(s, f"{OUT}/{name}.step")
         cq.exporters.export(s, f"{OUT}/{name}.stl", tolerance=0.05, angularTolerance=0.2)
-    print(f"feeder: inner {IN_X:.0f} x {IN_Y:.0f}, height {H:.0f}, {N_BAGS} bags, slot {SLOT_H} mm")
+    print(f"feeder: inner {IN_X:.0f} x {IN_Y:.0f}, height {H:.0f} + {FOOT_H:.0f} foot, {N_BAGS} bags, "
+          f"slot {IN_Y:.0f} x {SLOT_H:.0f} mm, stack pitch {H:.0f}, "
+          f"clearance stack-top to foot above {H - FOOT_H - (FLOOR + N_BAGS * BAG_T):.0f} mm")
     print(f"tray: outer {2 * (T_OX + CL_NECK_L + CL_HEAD_L):.0f} x {2 * T_OY:.0f}, "
           f"min pitch {T_TOP:.1f}, full-bag pitch {T_DECK + BAG_T:.1f}")
     perim = 2 * (S_RIM_W - S_RIM_D) + 3.14159 * (S_RIM_D + 2 * S_BEAD)

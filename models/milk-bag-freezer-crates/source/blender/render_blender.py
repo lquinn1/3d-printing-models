@@ -20,6 +20,7 @@ KIT = os.path.dirname(os.path.abspath(__file__))
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SAMPLES = int(argv[0]) if len(argv) > 0 else 384
 WIDTH = int(argv[1]) if len(argv) > 1 else 3840
+EXPOSURE = float(argv[2]) if len(argv) > 2 else 0.0
 MM = 0.001
 
 
@@ -54,14 +55,14 @@ def material(name, color, rough, subsurface=0.0, coat=0.0, spec=0.5):
 
 def make_materials():
     return {
-        "abs_blue": material("ABS blue", "#6fa7d6", 0.42),
-        "abs_blue_dark": material("ABS blue (2)", "#5e97c8", 0.42),
-        "abs_green": material("ABS green", "#78bf95", 0.42),
-        "abs_orange": material("ABS orange", "#eba564", 0.42),
-        "bag": material("Bag film", "#f2ede0", 0.2, subsurface=0.25, coat=0.35),
-        "milk": material("Milk", "#f7f0d8", 0.35, subsurface=0.6),
-        "band": material("Rubber band", "#b8322a", 0.62, spec=0.3),
-        "card": material("Index card", "#f7f7f3", 0.9, spec=0.2),
+        "abs_blue": material("ABS blue", "#1f5fa8", 0.38),
+        "abs_blue_dark": material("ABS navy", "#173f78", 0.38),
+        "abs_green": material("ABS green", "#1f8a4c", 0.38),
+        "abs_orange": material("ABS orange", "#e06a12", 0.38),
+        "bag": material("Bag film", "#e9e1cc", 0.22, subsurface=0.2, coat=0.35),
+        "milk": material("Milk", "#efe3c2", 0.35, subsurface=0.5),
+        "band": material("Rubber band", "#c3141a", 0.55, spec=0.3),
+        "card": material("Index card", "#f4f4ef", 0.9, spec=0.2),
     }
 
 
@@ -176,14 +177,14 @@ def main():
     scene.camera = cam
 
     # lighting: big soft key front-left, fill right, rim behind, soft world
-    add_light("Key", (-1500, -1300, 1700), tgt, 1.4, 650)
-    add_light("Fill", (300, -1700, 700), tgt, 1.8, 180, (0.95, 0.97, 1.0))
-    add_light("Rim", (900, 1100, 1300), tgt, 1.0, 380, (1.0, 0.97, 0.92))
+    add_light("Key", (-1500, -1300, 1700), tgt, 1.2, 170)
+    add_light("Fill", (300, -1700, 700), tgt, 1.8, 35, (0.92, 0.95, 1.0))
+    add_light("Rim", (900, 1100, 1300), tgt, 0.8, 140, (1.0, 0.96, 0.9))
     world = bpy.data.worlds.new("World")
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
     bg.inputs[0].default_value = (0.78, 0.82, 0.88, 1)
-    bg.inputs[1].default_value = 0.55
+    bg.inputs[1].default_value = 0.12
     scene.world = world
 
     setup_gpu(scene)
@@ -194,12 +195,23 @@ def main():
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "16"
-    for vt in ("AgX", "Filmic"):
+    for vt, looks in (("AgX", ("AgX - Punchy", "Punchy", "AgX - Medium High Contrast",
+                                 "Medium High Contrast")),
+                      ("Filmic", ("Filmic - Medium High Contrast", "Medium High Contrast"))):
         try:
             scene.view_settings.view_transform = vt
-            break
         except TypeError:
             continue
+        for lk in looks:
+            try:
+                scene.view_settings.look = lk
+                break
+            except TypeError:
+                continue
+        break
+    scene.view_settings.exposure = EXPOSURE
+    print(f"[render] view {scene.view_settings.view_transform} / {scene.view_settings.look}, "
+          f"exposure {EXPOSURE}")
     out = os.path.join(KIT, "hero_blender.png")
     scene.render.filepath = out
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(KIT, "hero_blender.blend"))

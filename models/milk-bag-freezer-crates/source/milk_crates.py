@@ -76,7 +76,12 @@ T_LIP = 2.0
 T_LIP_H = 3.0
 T_SKIN = 1.6
 T_RIB_H = 6.0
-T_RIB = 1.6
+T_RIB = 2.0                # 5 lines at 0.4 mm
+T_FRAME = 3.0              # outer frame under the deck
+T_CELL_PITCH = 16.0        # dense underside grid: ~14 mm pockets
+T_CELL_CHAMFER = 4.0       # 45 deg taper at the top of each pocket: deck bridges only ~6 mm
+T_FOOT_FLARE = 0.6         # ribs widen by this much per side for the first layers (bed contact)
+T_FOOT_Z = 0.8             # height of the flared first layers
 T_POST = 10.0
 T_STOP = 10.0              # trays bottom out here if a bag is thinner than this
 T_PIN_D = 5.0
@@ -216,18 +221,35 @@ T_DECK = T_RIB_H + T_SKIN                    # deck top
 T_TOP = T_DECK + T_STOP                      # post top (minimum pitch)
 
 
+def _tray_pockets():
+    """Dense grid of underside pockets. Each pocket has a narrow foot (wider ribs on
+    the bed), straight walls, and a 45 deg taper up to a small flat ceiling."""
+    x0, x1 = -T_XE + T_FRAME, T_XE - T_FRAME
+    y0, y1 = -T_OY + T_FRAME, T_OY - T_FRAME
+    nx = max(1, round((x1 - x0 + T_RIB) / T_CELL_PITCH))
+    ny = max(1, round((y1 - y0 + T_RIB) / T_CELL_PITCH))
+    cw = (x1 - x0 - (nx - 1) * T_RIB) / nx
+    ch = (y1 - y0 - (ny - 1) * T_RIB) / ny
+    c = min(T_CELL_CHAMFER, cw / 2 - 1.5, ch / 2 - 1.5)
+    z_taper = T_RIB_H - c
+    f = T_FOOT_FLARE
+    foot = box(-cw / 2 + f, cw / 2 - f, -ch / 2 + f, ch / 2 - f, -1, T_FOOT_Z + 0.01)
+    mid = box(-cw / 2, cw / 2, -ch / 2, ch / 2, T_FOOT_Z, z_taper + 0.01)
+    top = (cq.Workplane("XY").workplane(offset=z_taper).rect(cw, ch)
+           .workplane(offset=c).rect(cw - 2 * c, ch - 2 * c).loft())
+    cell = foot.union(mid).union(top).val()
+    solids = []
+    for i in range(nx):
+        for j in range(ny):
+            cx = x0 + cw / 2 + i * (cw + T_RIB)
+            cy = y0 + ch / 2 + j * (ch + T_RIB)
+            solids.append(cell.moved(cq.Location(cq.Vector(cx, cy, 0))))
+    return cq.Workplane("XY").newObject([cq.Compound.makeCompound(solids)])
+
+
 def tray():
     t = box(-T_OX, T_OX, -T_OY, T_OY, 0, T_RIB_H)
-    cells_x, cells_y = 5, 2
-    x0, x1 = -T_XE + T_RIB, T_XE - T_RIB
-    y0, y1 = -T_OY + T_RIB, T_OY - T_RIB
-    cw = (x1 - x0 - (cells_x - 1) * T_RIB) / cells_x
-    ch = (y1 - y0 - (cells_y - 1) * T_RIB) / cells_y
-    for i in range(cells_x):
-        for j in range(cells_y):
-            a = x0 + i * (cw + T_RIB)
-            b = y0 + j * (ch + T_RIB)
-            t = t.cut(box(a, a + cw, b, b + ch, -1, T_RIB_H + 1))
+    t = t.cut(_tray_pockets())
     t = t.union(box(-T_XE, T_XE, -T_OY, T_OY, T_RIB_H - 0.01, T_DECK))
     # lip
     t = t.union(box(-T_XE, T_XE, T_IN_Y / 2, T_OY, T_DECK - 0.01, T_DECK + T_LIP_H))

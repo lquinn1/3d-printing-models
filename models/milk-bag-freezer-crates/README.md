@@ -17,13 +17,15 @@ summary: Gravity-feed chest-freezer tower (15 bags, first in first out), band-cl
 
 ![Pull slot: solid sill wall to wall, finger pocket behind it](images/slot_sill.png)
 
+![Tray underside: dense tapered pocket grid](images/tray_underside.png)
+
 A three-part system for filling, freezing and storing **Lansinoh 6 oz breast milk storage bags** in a small chest freezer:
 
 1. **Flat-freeze trays.** Lay a freshly filled bag flat on a tray and stack the next tray on top. Guide pins keep the stack aligned but let each tray float down onto the bag below. A rubber band at each end pulls the stack together, so the bags freeze flat and evenly under light pressure.
 2. **Gravity-feed tower.** Drop frozen bags in flat at the top. Pull the **oldest bag out lengthwise through the slot at the bottom of the front end** (the 100 mm side). The stack drops down by one bag, so it is always first in, first out. The tower holds **15 bags**. A 3 × 2 in index card on the front end, above the slot, can carry a label or date range. Towers **stack** (a foot under each one nests in the rim of the tower below) and **stand side by side** on a 111 mm pitch.
 3. **Bag stand.** Drop an empty bag in and fold its top down over the rim. The rim holds the mouth open, so you can pour from a bottle or pump straight into the bag with both hands free. Windows in the body let you read the bag's printed graduations.
 
-**Status: v1.3 concept, not printed yet.** The geometry is parametric (`source/milk_crates.py`).
+**Status: v1.4. Trays test-printed in v1.3; the underside was redesigned after warping and bridging problems. The rest is not printed yet.** The geometry is parametric (`source/milk_crates.py`).
 
 | Towers stacked and side by side | Feeder, back end (push window) | Tray stack with bands | Bag stand (bag cuffed over the rim) |
 |---|---|---|---|
@@ -44,6 +46,7 @@ A three-part system for filling, freezing and storing **Lansinoh 6 oz breast mil
 | Checked in CAD | A 100 × 16 mm bag slides out through the slot with zero overlap. The next bag up is blocked by the front wall. Stacked towers don't overlap, but they lock against 1 mm of sideways shift. |
 | Back window | 60 × 18 mm, low in the back end, for pushing the bottom bag out from behind |
 | Tray outside | 272 × 108 mm (including cleats) |
+| Tray underside | 14 × 6 grid of 14 × 15 mm pockets under a 2 mm rib grid with a 3 mm frame. Each pocket tapers in at 45° at the top, so the deck only bridges about 6 × 7 mm, down from ~42 × 48 mm in v1.3. The ribs flare to 3.2 mm wide for the first 0.8 mm, which puts **44% of the footprint on the bed** (v1.3: 17%). |
 | Tray pitch | 23.6 mm over a full bag. Trays bottom out at 17.6 mm (10 mm gap), so a half-full bag isn't crushed. The pins stay engaged 7 mm at full spacing. |
 | Stand rim | 64 × 40 mm rounded oval, 182 mm around the bead, against about 190 mm for the open bag mouth (`S_BAG_PERIM`). A 1.2 mm bead at the top holds the folded-down cuff. |
 | Stand | 150 × 100 mm base, 165 mm tall. The body (104 × 64 mm) is wider than the rim, so the filling bag can bulge. Bag 220 mm long, about 45 mm cuffed over the rim. |
@@ -67,11 +70,13 @@ A three-part system for filling, freezing and storing **Lansinoh 6 oz breast mil
 | Material | **ABS** (an enclosed printer) |
 | Layer height | 0.24–0.28 mm |
 | Walls / perimeters | 6 at 0.4 mm (the 2.4 mm walls print as solid perimeters) |
-| Infill | 15% |
+| Infill | 15–20% **gyroid** (it warps less than grid in ABS). Most of each part prints as solid perimeters and top/bottom layers anyway: feeder and stand walls are 2.4 mm (6 × 0.4 mm), tray ribs 2.0 mm (5 × 0.4 mm), tray deck 1.6 mm and stand base 3 mm. Only the tray corner posts, band hooks, slot band, ledges and label pocket get infill. |
+| Top / bottom shells | ≥ 1.2 mm, so the tray deck and stand base print solid |
+| Tray posts | Add a slicer modifier on the 4 corner posts: **40% infill or 4 perimeters**. The pins and sockets carry the rubber-band load. |
 | Supports | None, except at the slot. The windows have pointed ends, the handles and the rim bead have 45° undersides, and the stand neck tapers at about 33°. **The top of the pull slot is a 106 mm bridge.** Either paint a support block under just that edge (it stands on the floor and snaps out) or tune your bridging. The slot has 4 mm of headroom over a 16 mm bag. The back push window is a 60 mm bridge. |
-| Brim | Recommended on the feeder (a 255 mm tall ABS part) |
+| Brim | Recommended on the feeder (a 255 mm tall ABS part) and the trays (long and flat). Let the chamber heat-soak to 50 °C or more before printing ABS trays. |
 | Orientation | Feeder: upright on its foot, open top up. Tray: deck up, ribs on the bed. Stand: upright, base on the bed. |
-| Est. filament (solid volume, ABS) | Feeder ≈ 300 g. Tray ≈ 80 g. Stand ≈ 120 g. |
+| Est. filament (solid volume, ABS) | Feeder ≈ 300 g. Tray ≈ 140 g. Stand ≈ 120 g. These assume solid plastic; expect a few percent less, and about 5–10% less on trays, where only the posts get infill. |
 
 ## Usage
 
@@ -86,6 +91,7 @@ A three-part system for filling, freezing and storing **Lansinoh 6 oz breast mil
 - The bags are sealed, and the stand only touches the outside of the bag, so the plastic never touches the milk. ABS isn't food-safe, so keep it that way: no printed funnels. Wash the parts before first use anyway.
 - Partly filled bags are thinner. If two thin bags try to come out together, lower `SLOT_H`, or keep freezing every bag to the same fill.
 - Rubber bands: use a size whose relaxed loop is a bit shorter than the stack height between the bottom and top cleats (about 24 mm per bag). One thick band per end is enough. If the bands go brittle in the cold, swap in silicone bands.
+- **v1.4** (2026-12-12): Redesigned the tray underside after a test print warped and bridged badly. It now has a dense grid of small pockets that taper at the top, about 6 mm bridges instead of about 42 mm, and flared rib feet, taking bed contact from 17% to 44%. The tray is heavier (about 140 g instead of 78 g) but much stiffer.
 - **v1.3** (2026-12-12): The finger notch no longer cuts through the front of the floor and foot. The floor now runs continuously across the bottom of the slot as a solid sill joined to both side walls, which makes the front corners much stronger. The finger pocket sits behind the sill instead. Re-checked: the bag still slides out, the next bag is still held back, and stacking still fits.
 - **v1.2** (2026-12-11): Fixed the pull slot to the full 106 mm inside width (v1.1's 86 mm slot couldn't pass a 100 mm bag). Moved the label card to the front end and dropped the front view window. Added a nesting stacking foot. Stacking, side-by-side fit and bag clearance are now checked in CAD.
 - **v1.1** (2026-12-11): Moved the feeder's pull slot to the 100 mm end, so bags slide out lengthwise. Added the bag stand.

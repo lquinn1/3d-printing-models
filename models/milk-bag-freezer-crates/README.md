@@ -5,11 +5,13 @@ status: Draft
 material: ABS
 printer: Voron 2.4 R2 350
 tags: [freezer, chest-freezer, breast-milk, lansinoh, storage, fifo, gravity-feed, flat-freeze, bag-holder, parametric, cadquery]
-thumbnail: images/preview.png
+thumbnail: images/hero.png
 summary: Gravity-feed chest-freezer tower (15 bags, first in first out), band-clamped flat-freeze trays and a fill stand for Lansinoh 6 oz milk storage bags.
 ---
 
 # Milk Bag Freezer Feeder
+
+![The whole system: stacked feeder towers, a tray stack banded for freezing, and the bag stand](images/hero.png)
 
 ![Feeder with the oldest bag being pulled from the bottom slot](images/preview.png)
 
@@ -53,6 +55,7 @@ A three-part system for filling, freezing and storing **Lansinoh 6 oz breast mil
 | [`files/stand.stl`](files/stand.stl) / [`.step`](files/stand.step) | Bag stand for filling and transferring |
 | [`source/milk_crates.py`](source/milk_crates.py) | CadQuery script. Every dimension is a parameter at the top. |
 | [`source/render.py`](source/render.py) | Preview renders |
+| [`source/render_hd.py`](source/render_hd.py) + [`raster.c`](source/raster.c) | High-resolution scene render (`images/hero.png`, 3200 × 1984). It uses a small CPU rasterizer with shadows, ambient occlusion and outlines, and needs gcc and OpenCV. |
 
 ## Print Settings
 

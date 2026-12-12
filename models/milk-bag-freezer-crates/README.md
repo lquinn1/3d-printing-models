@@ -15,13 +15,15 @@ summary: Gravity-feed chest-freezer tower (15 bags, first in first out), band-cl
 
 ![Feeder with the oldest bag being pulled from the bottom slot](images/preview.png)
 
+![Pull slot: solid sill wall to wall, finger pocket behind it](images/slot_sill.png)
+
 A three-part system for filling, freezing and storing **Lansinoh 6 oz breast milk storage bags** in a small chest freezer:
 
 1. **Flat-freeze trays.** Lay a freshly filled bag flat on a tray and stack the next tray on top. Guide pins keep the stack aligned but let each tray float down onto the bag below. A rubber band at each end pulls the stack together, so the bags freeze flat and evenly under light pressure.
 2. **Gravity-feed tower.** Drop frozen bags in flat at the top. Pull the **oldest bag out lengthwise through the slot at the bottom of the front end** (the 100 mm side). The stack drops down by one bag, so it is always first in, first out. The tower holds **15 bags**. A 3 × 2 in index card on the front end, above the slot, can carry a label or date range. Towers **stack** (a foot under each one nests in the rim of the tower below) and **stand side by side** on a 111 mm pitch.
 3. **Bag stand.** Drop an empty bag in and fold its top down over the rim. The rim holds the mouth open, so you can pour from a bottle or pump straight into the bag with both hands free. Windows in the body let you read the bag's printed graduations.
 
-**Status: v1.2 concept, not printed yet.** The geometry is parametric (`source/milk_crates.py`).
+**Status: v1.3 concept, not printed yet.** The geometry is parametric (`source/milk_crates.py`).
 
 | Towers stacked and side by side | Feeder, back end (push window) | Tray stack with bands | Bag stand (bag cuffed over the rim) |
 |---|---|---|---|
@@ -36,7 +38,7 @@ A three-part system for filling, freezing and storing **Lansinoh 6 oz breast mil
 | Feeder inside | 226 × 106 mm, 3 mm clearance around the bag |
 | Feeder outside | 255 × 111 × 260 mm (including the end handles and the 5 mm stacking foot) |
 | Pull slot | In the **front end wall** (100 mm side): **20 mm tall × the full 106 mm inside width**. The side walls form the corners. The 100 mm bag slides out lengthwise. The wall above the slot holds the next bag back by 12 mm. |
-| Floor | Slats run lengthwise, so the bag slides out along them. A finger notch at the front end lets you get your fingers under the bag. |
+| Floor | Slats run lengthwise, so the bag slides out along them. A **solid 6 mm sill** runs wall to wall under the pull slot and ties the floor, the side walls and the stacking foot together across the front. A finger pocket just behind the sill lets you reach over it and under the front edge of the bag. |
 | Stacking | A 5 mm foot ring under the floor nests inside the top rim of the tower below, with 0.6 mm clearance per side. The upper tower rests on the lower tower's rim. A full 15-bag stack in the lower tower clears the foot above by 7 mm. Two stacked towers are 515 mm tall. |
 | Side by side | Nothing sticks out of the long sides, so towers sit side by side on a 111 mm pitch. The handles stick out 12 mm at each end. |
 | Checked in CAD | A 100 × 16 mm bag slides out through the slot with zero overlap. The next bag up is blocked by the front wall. Stacked towers don't overlap, but they lock against 1 mm of sideways shift. |
@@ -84,6 +86,7 @@ A three-part system for filling, freezing and storing **Lansinoh 6 oz breast mil
 - The bags are sealed, and the stand only touches the outside of the bag, so the plastic never touches the milk. ABS isn't food-safe, so keep it that way: no printed funnels. Wash the parts before first use anyway.
 - Partly filled bags are thinner. If two thin bags try to come out together, lower `SLOT_H`, or keep freezing every bag to the same fill.
 - Rubber bands: use a size whose relaxed loop is a bit shorter than the stack height between the bottom and top cleats (about 24 mm per bag). One thick band per end is enough. If the bands go brittle in the cold, swap in silicone bands.
+- **v1.3** (2026-12-12): The finger notch no longer cuts through the front of the floor and foot. The floor now runs continuously across the bottom of the slot as a solid sill joined to both side walls, which makes the front corners much stronger. The finger pocket sits behind the sill instead. Re-checked: the bag still slides out, the next bag is still held back, and stacking still fits.
 - **v1.2** (2026-12-11): Fixed the pull slot to the full 106 mm inside width (v1.1's 86 mm slot couldn't pass a 100 mm bag). Moved the label card to the front end and dropped the front view window. Added a nesting stacking foot. Stacking, side-by-side fit and bag clearance are now checked in CAD.
 - **v1.1** (2026-12-11): Moved the feeder's pull slot to the 100 mm end, so bags slide out lengthwise. Added the bag stand.
 - **v1** (2026-12-11): Moved to a gravity-feed tower for a chest freezer, holding 15 bags with a bottom pull slot. The trays now have floating guide pins and rubber-band cleats. The material is now ABS.

@@ -52,6 +52,7 @@ BASE_H = 10.0          # solid band above the slot / floor
 FUNNEL = 1.6           # lead-in chamfer on the top inner edge (leaves a 0.8 mm rim)
 FINGER_W = 44.0        # finger notches in the front of the floor
 FINGER_D = 32.0
+SILL_D = 6.0           # solid floor strip behind the front wall, under the pull slot
 SLAT_W = 6.0           # floor slats run front-to-back (the pull direction)
 SLAT_PITCH = 30.0
 
@@ -149,7 +150,7 @@ def feeder():
     w = (2 * fy - (n - 1) * SLAT_W) / n
     for i in range(n):
         a = -fy + i * (w + SLAT_W)
-        body = body.cut(box(-IN_X / 2 + 4, IN_X / 2 - 4, a, a + w, -1, FLOOR + 1))
+        body = body.cut(box(-IN_X / 2 + SILL_D, IN_X / 2 - 4, a, a + w, -1, FLOOR + 1))
     # stacking foot: ring under the floor that drops inside the rim of a tower below
     fx, fy2 = IN_X / 2 - FOOT_CLR, IN_Y / 2 - FOOT_CLR
     foot = box(-fx, fx, -fy2, fy2, -FOOT_H, 0.01)
@@ -159,9 +160,12 @@ def feeder():
     # cross ribs tie the foot to the floor frame
     for x in (-IN_X / 4, 0, IN_X / 4):
         body = body.union(box(x - 1.5, x + 1.5, -fy2 + 1, fy2 - 1, -FOOT_H, 0.01))
-    # finger notch through the front of the floor and foot
-    notch = (cq.Workplane("XY").workplane(offset=-FOOT_H - 1)
-             .center(-XO, 0).rect(2 * FINGER_D, FINGER_W).extrude(FOOT_H + FLOOR + 2)
+    # finger pocket just behind the front sill: the sill, floor frame and foot stay
+    # continuous across the slot, wall to wall; fingers reach over the 3 mm sill
+    # and down under the front edge of the bag
+    nx0 = -IN_X / 2 + SILL_D
+    notch = (cq.Workplane("XY").workplane(offset=-1)
+             .center(nx0 + FINGER_D / 2, 0).rect(FINGER_D, FINGER_W).extrude(FLOOR + 2)
              .edges("|Z").fillet(8))
     body = body.cut(notch)
 

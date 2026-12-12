@@ -91,15 +91,16 @@ def main():
     # 1. feeder with 9 bags, the bottom one half pulled out of the slot
     fig = plt.figure(figsize=(8, 8)); ax = fig.add_subplot(projection="3d")
     pts = [add(ax, feeder, ABS)]
-    pts.append(add(ax, flat_bag(mc.FLOOR, dy=-55), BAG))
+    pts.append(add(ax, bag(-mc.BAG_L / 2 - 120, -mc.BAG_W / 2, mc.FLOOR,
+                           mc.BAG_L, mc.BAG_W, mc.BAG_T - 0.6), BAG))
     for i in range(1, 9):
         pts.append(add(ax, flat_bag(mc.FLOOR + i * mc.BAG_T), BAG))
-    finish(ax, np.vstack(pts), f"{OUT}/preview.png", elev=18, azim=-62)
+    finish(ax, np.vstack(pts), f"{OUT}/preview.png", elev=18, azim=-140)
 
     # 2. empty feeder from the back
     fig = plt.figure(figsize=(8, 8)); ax = fig.add_subplot(projection="3d")
     pts = [add(ax, feeder, ABS)]
-    finish(ax, np.vstack(pts), f"{OUT}/feeder_back.png", elev=25, azim=120)
+    finish(ax, np.vstack(pts), f"{OUT}/feeder_back.png", elev=25, azim=30)
 
     # 3. tray stack: 4 trays, 3 bags, rubber bands on the cleats at each end
     fig = plt.figure(figsize=(9, 6)); ax = fig.add_subplot(projection="3d")
@@ -121,6 +122,20 @@ def main():
         pts.append(add(ax, mc.box(a, b, -3, 3, -0.8, 0.7), red))
         pts.append(add(ax, mc.box(a, b, -3, 3, ztop - 0.7, ztop + 0.8), red))
     finish(ax, np.vstack(pts), f"{OUT}/tray_stack.png", elev=20, azim=-55)
+
+    # 5. bag stand with a bag cuffed over the rim
+    fig = plt.figure(figsize=(7, 8)); ax = fig.add_subplot(projection="3d")
+    pts = [add(ax, mc.stand(), "#f0b27a")]
+    rw, rd = mc.S_RIM_W + 2 * mc.S_BEAD, mc.S_RIM_D + 2 * mc.S_BEAD
+    cuff = (mc.stadium(rw + 1.6, rd + 1.6, 42, mc.S_TOP - 41)
+            .cut(mc.stadium(rw + 0.2, rd + 0.2, 50, mc.S_TOP - 45))
+            .cut(mc.stadium(mc.S_RIM_W - 6, mc.S_RIM_D - 6, 50, mc.S_TOP - 45)))
+    lip = (mc.stadium(rw + 1.6, rd + 1.6, 1.2, mc.S_TOP)
+           .cut(mc.stadium(mc.S_RIM_W - 2 * mc.S_WALL - 0.4, mc.S_RIM_D - 2 * mc.S_WALL - 0.4, 3, mc.S_TOP - 1)))
+    inner = (mc.stadium(84, 36, mc.S_TOP - mc.S_RIM_H - mc.S_NECK_H - mc.S_BASE_T - 4, mc.S_BASE_T + 0.5)
+             .edges().fillet(3))
+    pts += [add(ax, cuff.union(lip), BAG), add(ax, inner, BAG)]
+    finish(ax, np.vstack(pts), f"{OUT}/stand.png", elev=22, azim=-60)
 
     # 4. single tray
     fig = plt.figure(figsize=(8, 5)); ax = fig.add_subplot(projection="3d")

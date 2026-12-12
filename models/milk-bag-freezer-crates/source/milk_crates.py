@@ -6,8 +6,9 @@ Bag envelope (filled to capacity, frozen flat): 220 L x 100 W x 16 T mm.
 
 Parts (each prints in one piece on a 350 mm bed)
   feeder  Gravity-feed tower for a chest freezer. Frozen bags are dropped in
-          flat at the top and the oldest bag is pulled out of a slot at the
-          bottom of the front wall, so the stack is always first in, first out.
+          flat at the top and the oldest bag is pulled out lengthwise through a
+          slot at the bottom of the front (100 mm) end, so the stack is always
+          first in, first out.
           Holds 15 bags (15 x 16 mm = 240 mm of stack).
   tray    Flat-freeze tray. Lay a freshly filled bag on the deck and stack the
           next tray on top. Guide pins keep the trays aligned but let them float
@@ -38,9 +39,9 @@ FLOOR = 3.0
 HEADROOM = 12.0        # above a full stack
 SLOT_H = 19.0          # front pull slot: passes one 16 mm bag, the wall above holds the next
 SLOT_POST = 10.0       # solid corner post width either side of the slot
-BACK_WIN_W = 90.0      # push window low in the back wall
+BACK_WIN_W = 60.0      # push window low in the back end wall
 BACK_WIN_H = 18.0
-VIEW_W = 36.0          # front centre window: see the stack, hold back the next bag
+VIEW_W = 30.0          # front centre window: see the stack, hold back the next bag
 WIN_W = 16.0           # wall windows (vertical, pointed ends: no bridging)
 WIN_RIB = 8.0
 BAND_Z = (70.0, 150.0)  # solid horizontal bands across the window field
@@ -50,9 +51,8 @@ BASE_H = 10.0          # solid band above the slot / floor
 FUNNEL = 1.6           # lead-in chamfer on the top inner edge (leaves a 0.8 mm rim)
 FINGER_W = 44.0        # finger notches in the front of the floor
 FINGER_D = 32.0
-FINGER_X = 55.0
 SLAT_W = 6.0           # floor slats run front-to-back (the pull direction)
-SLAT_PITCH = 36.0
+SLAT_PITCH = 30.0
 
 IN_X = BAG_L + 2 * SIDE_CLR            # 226
 IN_Y = BAG_W + 2 * SIDE_CLR            # 106
@@ -132,6 +132,7 @@ def window_field(plane, u0, u1, z0, z1, d0, d1, skip=()):
 
 # -------------------------------------------------------------------- feeder
 def feeder():
+    """Front = the -X end (the 100 mm side of the bag); bags slide out lengthwise."""
     body = box(-XO, XO, -YO, YO, 0, H)
     body = body.cut(box(-IN_X / 2, IN_X / 2, -IN_Y / 2, IN_Y / 2, FLOOR, H + 1))
 
@@ -141,57 +142,57 @@ def feeder():
               .rect(IN_X + 2 * FUNNEL, IN_Y + 2 * FUNNEL).loft())
     body = body.cut(funnel)
 
-    # floor: frame + front-to-back slats; finger notches through the front
-    fx = IN_X / 2 - 4
-    n = max(1, round(2 * fx / SLAT_PITCH))
-    w = (2 * fx - (n - 1) * SLAT_W) / n
+    # floor: frame + slats running along X (the pull direction)
+    fy = IN_Y / 2 - 4
+    n = max(1, round(2 * fy / SLAT_PITCH))
+    w = (2 * fy - (n - 1) * SLAT_W) / n
     for i in range(n):
-        a = -fx + i * (w + SLAT_W)
-        body = body.cut(box(a, a + w, -IN_Y / 2 + 4, IN_Y / 2 - 4, -1, FLOOR + 1))
-    for sx in (-1, 1):
-        notch = (cq.Workplane("XY").workplane(offset=-1)
-                 .center(sx * FINGER_X, -YO).rect(FINGER_W, 2 * FINGER_D).extrude(FLOOR + 2)
-                 .edges("|Z").fillet(8))
-        body = body.cut(notch)
+        a = -fy + i * (w + SLAT_W)
+        body = body.cut(box(-IN_X / 2 + 4, IN_X / 2 - 4, a, a + w, -1, FLOOR + 1))
+    # finger notch through the front of the floor
+    notch = (cq.Workplane("XY").workplane(offset=-1)
+             .center(-XO, 0).rect(2 * FINGER_D, FINGER_W).extrude(FLOOR + 2)
+             .edges("|Z").fillet(8))
+    body = body.cut(notch)
 
-    # front wall: pull slot along the bottom, centre viewing window above it
-    sx0 = IN_X / 2 - SLOT_POST
-    body = body.cut(box(-sx0, sx0, -YO - 1, -IN_Y / 2 + 1, FLOOR - 0.01, FLOOR + SLOT_H))
-    body = body.cut(box(-VIEW_W / 2, VIEW_W / 2, -YO - 1, -IN_Y / 2 + 1,
-                        FLOOR + SLOT_H - 0.01, H - RIM_H))
-    wf = window_field("XZ", -IN_X / 2 + 6, IN_X / 2 - 6, FLOOR + SLOT_H + BASE_H, H - RIM_H,
-                      -YO - 1, -IN_Y / 2 + 1, skip=[(-VIEW_W / 2 - 10, VIEW_W / 2 + 10)])
+    xf0, xf1 = -XO - 1, -IN_X / 2 + 1          # front end wall
+    xb0, xb1 = IN_X / 2 - 1, XO + 1            # back end wall
+    # front end: pull slot along the bottom, centre viewing window above it
+    sy0 = IN_Y / 2 - SLOT_POST
+    body = body.cut(box(xf0, xf1, -sy0, sy0, FLOOR - 0.01, FLOOR + SLOT_H))
+    body = body.cut(box(xf0, xf1, -VIEW_W / 2, VIEW_W / 2, FLOOR + SLOT_H - 0.01, H - RIM_H))
+    wf = window_field("YZ", -IN_Y / 2 + 4, IN_Y / 2 - 4, FLOOR + SLOT_H + BASE_H, H - RIM_H,
+                      xf0, xf1, skip=[(-VIEW_W / 2 - 8, VIEW_W / 2 + 8)])
     if wf is not None:
         body = body.cut(wf)
 
-    # back wall: low push window + window field
-    body = body.cut(box(-BACK_WIN_W / 2, BACK_WIN_W / 2, IN_Y / 2 - 1, YO + 1,
+    # back end: low push window, windows below the label card
+    body = body.cut(box(xb0, xb1, -BACK_WIN_W / 2, BACK_WIN_W / 2,
                         FLOOR - 0.01, FLOOR + BACK_WIN_H))
-    wf = window_field("XZ", -IN_X / 2 + 6, IN_X / 2 - 6, FLOOR + BACK_WIN_H + BASE_H, H - RIM_H,
-                      IN_Y / 2 - 1, YO + 1)
+    wf = window_field("YZ", -IN_Y / 2 + 6, IN_Y / 2 - 6, FLOOR + BACK_WIN_H + BASE_H,
+                      CARD_Z - 6, xb0, xb1)
     if wf is not None:
         body = body.cut(wf)
 
-    # end walls: window field below the label card, card pocket, finger ledge
-    for sx in (-1, 1):
-        x0, x1 = (IN_X / 2 - 1, XO + 1) if sx > 0 else (-XO - 1, -IN_X / 2 + 1)
-        wf = window_field("YZ", -IN_Y / 2 + 6, IN_Y / 2 - 6, FLOOR + BASE_H, CARD_Z - 6, x0, x1)
+    # long side walls: full window fields
+    for y0, y1 in ((-YO - 1, -IN_Y / 2 + 1), (IN_Y / 2 - 1, YO + 1)):
+        wf = window_field("XZ", -IN_X / 2 + 6, IN_X / 2 - 6, FLOOR + BASE_H, H - RIM_H, y0, y1)
         if wf is not None:
             body = body.cut(wf)
 
-        cw = CARD_W / 2 + 3.0
-        zt = CARD_Z + CARD_H + 4
-        pocket = box(0, 3.0, -cw, cw, CARD_Z, zt)
-        pocket = pocket.cut(box(0.8, 2.0, -CARD_W / 2, CARD_W / 2, CARD_Z + 2.5, zt + 1))
-        pocket = pocket.cut(box(1.9, 3.1, -CARD_W / 2 + 4, CARD_W / 2 - 4, CARD_Z + 6, zt + 1))
-        ledge = (cq.Workplane("XZ")
-                 .polyline([(-0.01, H - 6 - LEDGE_OUT - 4), (LEDGE_OUT, H - 10),
-                            (LEDGE_OUT, H - 4), (-0.01, H - 4)]).close()
-                 .extrude(LEDGE_SPAN / 2, both=True))
-        add = pocket.union(ledge)
-        if sx < 0:
-            add = add.mirror("YZ")
-        body = body.union(add.translate((sx * XO, 0, 0)))
+    # label card pocket (back end) and finger ledges (both ends)
+    cw = CARD_W / 2 + 3.0
+    zt = CARD_Z + CARD_H + 4
+    pocket = box(0, 3.0, -cw, cw, CARD_Z, zt)
+    pocket = pocket.cut(box(0.8, 2.0, -CARD_W / 2, CARD_W / 2, CARD_Z + 2.5, zt + 1))
+    pocket = pocket.cut(box(1.9, 3.1, -CARD_W / 2 + 4, CARD_W / 2 - 4, CARD_Z + 6, zt + 1))
+    body = body.union(pocket.translate((XO, 0, 0)))
+    ledge = (cq.Workplane("XZ")
+             .polyline([(-0.01, H - 6 - LEDGE_OUT - 4), (LEDGE_OUT, H - 10),
+                        (LEDGE_OUT, H - 4), (-0.01, H - 4)]).close()
+             .extrude(LEDGE_SPAN / 2, both=True))
+    body = body.union(ledge.translate((XO, 0, 0)))
+    body = body.union(ledge.mirror("YZ").translate((-XO, 0, 0)))
     return body
 
 
@@ -252,9 +253,70 @@ def tray():
     return t
 
 
+# --------------------------------------------------------------------- stand
+# Bag stand: the bag drops in, its top is cuffed (folded down) over the rim, and
+# the rim holds the mouth open for pouring or pumping into. The bag hangs in a
+# wider, windowed body so the filled bag can bulge and the printed graduations
+# on the bag stay readable. Only the outside of the sealed bag touches the part.
+S_BAG_PERIM = 190.0        # open-mouth perimeter of the bag (100 mm flat width, less seams)
+S_RIM_D = 40.0             # rim stadium depth (front to back)
+S_BEAD = 1.2               # outward bead at the top of the rim that the cuff hooks under
+S_RIM_W = (S_BAG_PERIM - 8 - 3.14159 * S_RIM_D - 2 * 3.14159 * S_BEAD) / 2 + S_RIM_D
+S_RIM_H = 12.0             # straight rim band
+S_NECK_H = 30.0            # taper from the body up to the rim
+S_BODY_W = 104.0           # body stadium, outer
+S_BODY_D = 64.0
+S_TOP = 165.0              # top of the rim above the bottom of the base (bag 220 long, ~45 mm cuff)
+S_WALL = 2.4
+S_BASE_W = 150.0
+S_BASE_D = 100.0
+S_BASE_T = 3.0
+S_WIN_W = 44.0             # front/back windows in the body (pointed ends)
+S_SIDE_WIN_W = 14.0        # narrow windows on the curved ends
+
+
+def stadium(w, d, h, z=0.0):
+    return (cq.Workplane("XY").workplane(offset=z).slot2D(w, d).extrude(h))
+
+
+def stand():
+    z_body1 = S_TOP - S_RIM_H - S_NECK_H
+    z_neck1 = S_TOP - S_RIM_H
+
+    def shell(off):
+        """Outer (off=0) or inner (off=S_WALL) solid of base-body-neck-rim."""
+        bw, bd = S_BODY_W - 2 * off, S_BODY_D - 2 * off
+        rw, rd = S_RIM_W - 2 * off, S_RIM_D - 2 * off
+        z0 = S_BASE_T if off else 0.0
+        body = stadium(bw, bd, z_body1 - z0, z0)
+        neck = (cq.Workplane("XY").workplane(offset=z_body1 - 0.01).slot2D(bw, bd)
+                .workplane(offset=S_NECK_H + 0.02).slot2D(rw, rd).loft())
+        rim = stadium(rw, rd, S_RIM_H + (1 if off else 0), z_neck1)
+        return body.union(neck).union(rim)
+
+    s = shell(0).cut(shell(S_WALL))
+    # base plate
+    base = (cq.Workplane("XY").slot2D(S_BASE_W, S_BASE_D).extrude(S_BASE_T)
+            .faces(">Z").edges().chamfer(1.0))
+    s = s.union(base)
+    # bead round the top of the rim (45 deg underside: no support)
+    bead = (cq.Workplane("XY").workplane(offset=S_TOP - 2 - S_BEAD)
+            .slot2D(S_RIM_W, S_RIM_D)
+            .workplane(offset=S_BEAD).slot2D(S_RIM_W + 2 * S_BEAD, S_RIM_D + 2 * S_BEAD).loft()
+            .union(stadium(S_RIM_W + 2 * S_BEAD, S_RIM_D + 2 * S_BEAD, 2, S_TOP - 2)))
+    bead = bead.cut(stadium(S_RIM_W - 2 * S_WALL, S_RIM_D - 2 * S_WALL, 20, S_TOP - 10))
+    s = s.union(bead)
+    # windows: big ones front and back, narrow ones on the curved ends
+    z0, z1 = S_BASE_T + 12, z_body1 - 6
+    s = s.cut(slot_window("XZ", 0, z0, z1, S_WIN_W, -S_BODY_D / 2 - 1, S_BODY_D / 2 + 1))
+    s = s.cut(slot_window("YZ", 0, z0 + 10, z1 - 10, S_SIDE_WIN_W, -S_BODY_W / 2 - 1, S_BODY_W / 2 + 1))
+    return s
+
+
 PARTS = {
     "feeder": feeder,
     "tray": tray,
+    "stand": stand,
 }
 
 
@@ -272,6 +334,9 @@ def main():
     print(f"feeder: inner {IN_X:.0f} x {IN_Y:.0f}, height {H:.0f}, {N_BAGS} bags, slot {SLOT_H} mm")
     print(f"tray: outer {2 * (T_OX + CL_NECK_L + CL_HEAD_L):.0f} x {2 * T_OY:.0f}, "
           f"min pitch {T_TOP:.1f}, full-bag pitch {T_DECK + BAG_T:.1f}")
+    perim = 2 * (S_RIM_W - S_RIM_D) + 3.14159 * (S_RIM_D + 2 * S_BEAD)
+    print(f"stand: rim {S_RIM_W:.1f} x {S_RIM_D:.0f} (perimeter over bead {perim:.0f} mm "
+          f"vs bag {S_BAG_PERIM:.0f}), height {S_TOP:.0f}")
 
 
 if __name__ == "__main__":

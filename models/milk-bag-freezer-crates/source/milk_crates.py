@@ -53,8 +53,14 @@ FUNNEL = 1.6           # lead-in chamfer on the top inner edge (leaves a 0.8 mm 
 FINGER_W = 44.0        # finger notches in the front of the floor
 FINGER_D = 32.0
 SILL_D = 6.0           # solid floor strip behind the front wall, under the pull slot
-SLAT_W = 6.0           # floor slats run front-to-back (the pull direction)
-SLAT_PITCH = 30.0
+# base grid (v1.5): through-holes, no bridges
+B_RIB = 2.0            # 5 lines at 0.4 mm
+B_FRAME = 4.0          # solid frame round the grid (front frame = SILL_D)
+B_PITCH_X = 28.0       # holes run long in the pull direction
+B_PITCH_Y = 16.0
+B_FOOT_FLARE = 0.6     # rib feet widen per side for the first layers
+B_FOOT_Z = 0.8
+B_TOP_CHAMFER = 0.8    # hole top edges, so bags slide over
 
 IN_X = BAG_L + 2 * SIDE_CLR            # 226
 IN_Y = BAG_W + 2 * SIDE_CLR            # 106
@@ -138,10 +144,54 @@ def window_field(plane, u0, u1, z0, z1, d0, d1, skip=()):
 
 
 # -------------------------------------------------------------------- feeder
+def _feeder_base():
+    """Base from the bed (z = -FOOT_H) up to the floor top (z = FLOOR).
+
+    A dense grid of ribs with through-holes, so nothing in the base bridges: every
+    rib and the frame stand on the bed. The outer band flares out at 45 deg over
+    the top 1.6 mm (matching the funnel of the tower below, so towers still stack)
+    and leaves only a ~1.4 mm overhang under the walls. Rib feet flare for the
+    first layers to add bed contact. Holes run long in X, the pull direction, and
+    their top edges are chamfered so a frozen bag slides over without catching.
+    """
+    fx, fy = IN_X / 2 - FOOT_CLR, IN_Y / 2 - FOOT_CLR          # foot size at the bed
+    flare = FUNNEL                                             # 45 deg, matches the funnel
+    zf = -min(flare, FOOT_H - 1)
+    base = box(-fx, fx, -fy, fy, -FOOT_H, zf + 0.01)
+    base = base.union(cq.Workplane("XY").workplane(offset=zf).rect(2 * fx, 2 * fy)
+                      .workplane(offset=-zf).rect(2 * (fx - zf), 2 * (fy - zf)).loft())
+    base = base.union(box(-XO, XO, -YO, YO, 0, FLOOR))
+    base = base.edges("<Z").chamfer(0.6)                        # elephant-foot relief
+
+    # through-hole grid inside a solid frame; the front frame is the slot sill
+    x0, x1 = -IN_X / 2 + SILL_D, IN_X / 2 - B_FRAME
+    y0, y1 = -fy + B_FRAME, fy - B_FRAME
+    nx = max(1, round((x1 - x0 + B_RIB) / B_PITCH_X))
+    ny = max(1, round((y1 - y0 + B_RIB) / B_PITCH_Y))
+    hw = (x1 - x0 - (nx - 1) * B_RIB) / nx
+    hh = (y1 - y0 - (ny - 1) * B_RIB) / ny
+    f, c = B_FOOT_FLARE, B_TOP_CHAMFER
+    foot = box(-hw / 2 + f, hw / 2 - f, -hh / 2 + f, hh / 2 - f, -FOOT_H - 1, -FOOT_H + B_FOOT_Z)
+    mid = box(-hw / 2, hw / 2, -hh / 2, hh / 2, -FOOT_H + B_FOOT_Z - 0.01, FLOOR - c + 0.01)
+    top = (cq.Workplane("XY").workplane(offset=FLOOR - c).rect(hw, hh)
+           .workplane(offset=c + 1).rect(hw + 2 * (c + 1), hh + 2 * (c + 1)).loft())
+    hole = foot.union(mid).union(top).val()
+    holes = [hole.moved(cq.Location(cq.Vector(x0 + hw / 2 + i * (hw + B_RIB),
+                                              y0 + hh / 2 + j * (hh + B_RIB), 0)))
+             for i in range(nx) for j in range(ny)]
+    base = base.cut(cq.Workplane("XY").newObject([cq.Compound.makeCompound(holes)]))
+
+    # finger pocket behind the sill (straight through, so no bridge)
+    notch = (cq.Workplane("XY").workplane(offset=-FOOT_H - 1)
+             .center(-IN_X / 2 + SILL_D + FINGER_D / 2, 0).rect(FINGER_D, FINGER_W)
+             .extrude(FOOT_H + FLOOR + 2).edges("|Z").fillet(8))
+    return base.cut(notch)
+
+
 def feeder():
     """Front = the -X end (the 100 mm side of the bag); bags slide out lengthwise."""
-    body = box(-XO, XO, -YO, YO, 0, H)
-    body = body.cut(box(-IN_X / 2, IN_X / 2, -IN_Y / 2, IN_Y / 2, FLOOR, H + 1))
+    body = box(-XO, XO, -YO, YO, FLOOR - 0.01, H)
+    body = body.cut(box(-IN_X / 2, IN_X / 2, -IN_Y / 2, IN_Y / 2, FLOOR - 1, H + 1))  # walls only
 
     # funnel lead-in at the top
     funnel = (cq.Workplane("XY").workplane(offset=H - FUNNEL)
@@ -149,30 +199,7 @@ def feeder():
               .rect(IN_X + 2 * FUNNEL, IN_Y + 2 * FUNNEL).loft())
     body = body.cut(funnel)
 
-    # floor: frame + slats running along X (the pull direction)
-    fy = IN_Y / 2 - 4
-    n = max(1, round(2 * fy / SLAT_PITCH))
-    w = (2 * fy - (n - 1) * SLAT_W) / n
-    for i in range(n):
-        a = -fy + i * (w + SLAT_W)
-        body = body.cut(box(-IN_X / 2 + SILL_D, IN_X / 2 - 4, a, a + w, -1, FLOOR + 1))
-    # stacking foot: ring under the floor that drops inside the rim of a tower below
-    fx, fy2 = IN_X / 2 - FOOT_CLR, IN_Y / 2 - FOOT_CLR
-    foot = box(-fx, fx, -fy2, fy2, -FOOT_H, 0.01)
-    foot = foot.cut(box(-fx + WALL, fx - WALL, -fy2 + WALL, fy2 - WALL, -FOOT_H - 1, 1))
-    foot = foot.faces("<Z").edges().chamfer(1.0)
-    body = body.union(foot)
-    # cross ribs tie the foot to the floor frame
-    for x in (-IN_X / 4, 0, IN_X / 4):
-        body = body.union(box(x - 1.5, x + 1.5, -fy2 + 1, fy2 - 1, -FOOT_H, 0.01))
-    # finger pocket just behind the front sill: the sill, floor frame and foot stay
-    # continuous across the slot, wall to wall; fingers reach over the 3 mm sill
-    # and down under the front edge of the bag
-    nx0 = -IN_X / 2 + SILL_D
-    notch = (cq.Workplane("XY").workplane(offset=-1)
-             .center(nx0 + FINGER_D / 2, 0).rect(FINGER_D, FINGER_W).extrude(FLOOR + 2)
-             .edges("|Z").fillet(8))
-    body = body.cut(notch)
+    body = body.union(_feeder_base())
 
     xf0, xf1 = -XO - 1, -IN_X / 2 + 1          # front end wall
     xb0, xb1 = IN_X / 2 - 1, XO + 1            # back end wall

@@ -119,7 +119,7 @@ def main():
             pts.append(add(ax, flat_bag(z + mc.T_DECK), BAG))
     # band loops round the bottom and top cleat necks and rides outside the middle heads
     xn = mc.T_OX + mc.CL_NECK_L / 2
-    xo = mc.T_OX + mc.CL_NECK_L + mc.CL_HEAD_L + 1.0
+    xo = mc.T_OX + mc.CL_NECK_L + mc.CL_HEAD_L - mc.CL_GROOVE_D + 1.6
     ztop = 3 * pitch + mc.CL_T
     for sx in (-1, 1):
         a, b = sorted((sx * xn, sx * xo))

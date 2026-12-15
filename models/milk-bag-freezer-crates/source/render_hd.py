@@ -102,11 +102,11 @@ def tray_stack(sc, move):
         if k < 3:
             sc.add(flat_bag(k * pitch + mc.T_DECK + 0.1), BAG, move)
     xn = mc.T_OX + mc.CL_NECK_L / 2
-    xo = mc.T_OX + mc.CL_NECK_L + mc.CL_HEAD_L + 1.2
+    xo = mc.T_OX + mc.CL_NECK_L + mc.CL_HEAD_L - mc.CL_GROOVE_D + 1.6   # band seated in the head grooves
     ztop = 3 * pitch + mc.CL_T
     for sx in (-1, 1):
         a, b = sorted((sx * xn, sx * xo))
-        c, d = sorted((sx * (xo - 1.6), sx * xo))
+        c, d = sorted((sx * (xo - 1.6), sx * xo))  # strand thickness 1.6
         sc.add(mc.box(c, d, -3.5, 3.5, -1.0, ztop + 1.0), BAND, move)
         sc.add(mc.box(a, b, -3.5, 3.5, -1.0, 0.6), BAND, move)
         sc.add(mc.box(a, b, -3.5, 3.5, ztop - 0.6, ztop + 1.0), BAND, move)

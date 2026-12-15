@@ -11,9 +11,10 @@ Parts (each prints in one piece on a 350 mm bed)
           first in, first out. A nesting foot lets towers stack.
           Holds 15 bags (15 x 16 mm = 240 mm of stack).
   tray    Flat-freeze tray. Lay a freshly filled bag on the deck and stack the
-          next tray on top. Guide pins keep the trays aligned but let them float
-          down onto the bags; rubber bands looped over the cleats at each end
-          pull the stack together so the bags freeze flat under pressure.
+          next tray on top; each tray floats down onto the bag below (corner
+          posts stop it short of crushing a thin bag). Rubber bands looped over the cleats at each end
+          pull the stack together so the bags freeze flat under pressure, and the
+          bands sitting in grooves on the cleat heads keep the trays lined up.
 
 Coordinates: X along the bag length, Y across (front = -Y), Z up, centred in X/Y.
 
@@ -90,15 +91,15 @@ T_FOOT_FLARE = 0.6         # ribs widen by this much per side for the first laye
 T_FOOT_Z = 0.8             # height of the flared first layers
 T_POST = 10.0
 T_STOP = 10.0              # trays bottom out here if a bag is thinner than this
-T_PIN_D = 5.0
-T_PIN_H = 13.0             # still engaged 7 mm when a full 16 mm bag holds the trays apart
-T_SOCK_CLR = 0.35          # radial, so trays slide freely on the pins
+# (v1.6) no alignment pins: they snapped along layer lines. The bands align the stack.
 # rubber-band cleat (anchor shape) on each end
 CL_NECK_W = 9.0
 CL_NECK_L = 7.0
 CL_HEAD_W = 24.0
 CL_HEAD_L = 5.0
 CL_T = 5.0
+CL_GROOVE_W = 6.0          # band groove in the head's outer face (flat bottom width)
+CL_GROOVE_D = 2.0          # depth; 45 deg flanks guide the band in
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -288,17 +289,13 @@ def tray():
         xa, xb = sorted((sx * T_XE, sx * T_OX))
         # end web between the posts
         t = t.union(box(xa, xb, -T_OY, T_OY, 0, T_RIB_H))
-        # corner guide posts: pin on top, sliding socket underneath
+        # corner stop posts: the tray above rests on them when a bag is thinner than
+        # T_STOP (v1.6: no pins; the bands in the cleat grooves keep the stack aligned)
         for sy in (-1, 1):
             ya, yb = sorted((sy * (T_OY - T_POST), sy * T_OY))
             cx, cy = (xa + xb) / 2, (ya + yb) / 2
-            post = box(xa, xb, ya, yb, 0, T_TOP)
-            pin = (cq.Workplane("XY").workplane(offset=T_TOP - 0.01).center(cx, cy)
-                   .circle(T_PIN_D / 2).extrude(T_PIN_H)
-                   .faces(">Z").edges().chamfer(0.8))
-            sock = (cq.Workplane("XY").workplane(offset=-0.01).center(cx, cy)
-                    .circle(T_PIN_D / 2 + T_SOCK_CLR).extrude(T_PIN_H + 1.0))
-            t = t.union(post).union(pin).cut(sock)
+            post = box(xa, xb, ya, yb, 0, T_TOP).faces(">Z").edges().chamfer(0.8)
+            t = t.union(post)
         # rubber-band cleat (anchor): neck + head, band loops round the neck
         cl = (cq.Workplane("XY")
               .polyline([(0, -CL_NECK_W / 2), (CL_NECK_L, -CL_NECK_W / 2),
@@ -308,6 +305,16 @@ def tray():
               .extrude(CL_T)
               .edges("|Z").fillet(1.0)
               .translate((-0.01, 0, 0)))
+        # band groove across the outer face of the head: on the middle trays the band
+        # runs past the heads and sits in this groove, which lines the trays up
+        xh = CL_NECK_L + CL_HEAD_L
+        groove = (cq.Workplane("XY").workplane(offset=-1)
+                  .polyline([(xh + 0.01, -CL_GROOVE_W / 2 - CL_GROOVE_D),
+                             (xh - CL_GROOVE_D, -CL_GROOVE_W / 2),
+                             (xh - CL_GROOVE_D, CL_GROOVE_W / 2),
+                             (xh + 0.01, CL_GROOVE_W / 2 + CL_GROOVE_D)]).close()
+                  .extrude(CL_T + 2))
+        cl = cl.cut(groove)
         if sx < 0:
             cl = cl.mirror("YZ")
         t = t.union(cl.translate((sx * T_OX, 0, 0)))
